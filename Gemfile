@@ -1,4 +1,9 @@
-source "https://rubygems.org"
+# frozen_string_literal: true
 
-gem "rspec", "~> 3.13"
+source 'https://rubygems.org'
 
+gem 'rspec', '~> 3.13'
+
+group :development do
+  gem 'rubocop', require: false
+end

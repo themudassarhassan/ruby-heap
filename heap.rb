@@ -1,8 +1,14 @@
-class Heap
-  attr_reader :heap
+# frozen_string_literal: true
 
-  def initialize
+# Implementation of heap data structure. This class supports both min heap and max
+# heap data strucutures which are used in priority queues.
+class Heap
+  attr_reader :heap, :comparator
+
+  def initialize(type = :min)
     @heap = []
+
+    initialize_comparator(type)
   end
 
   def peek
@@ -31,11 +37,20 @@ class Heap
 
   private
 
+  def initialize_comparator(type)
+    @comparator =
+      if type == :min
+        proc { |a, b| a > b }
+      else
+        proc { |a, b| a < b }
+      end
+  end
+
   def sift_up(index)
     loop do
       parent_idx = parent(index)
 
-      break if parent_idx < 0 || heap[index] >= heap[parent_idx]
+      break if parent_idx.negative? || compare(heap[index], heap[parent_idx])
 
       swap(index, parent_idx)
 
@@ -45,18 +60,7 @@ class Heap
 
   def sift_down(index)
     loop do
-      left_idx = left(index)
-      right_idx = right(index)
-
-      smallest = index
-
-      if left_idx < heap.length && heap[left_idx] < heap[smallest]
-        smallest = left_idx
-      end
-
-      if right_idx < heap.length && heap[right_idx] < heap[smallest]
-        smallest = right_idx
-      end
+      smallest = smaller_child_index(index)
 
       break if smallest == index
 
@@ -66,16 +70,33 @@ class Heap
     end
   end
 
+  def smaller_child_index(index)
+    left_idx = left(index)
+    right_idx = right(index)
+
+    smallest = index
+
+    smallest = left_idx if left_idx < heap.length && compare(heap[smallest], heap[left_idx])
+
+    smallest = right_idx if right_idx < heap.length && compare(heap[smallest], heap[right_idx])
+
+    smallest
+  end
+
+  def compare(a, b)
+    @comparator.call(a, b)
+  end
+
   def parent(index)
     (index - 1) / 2
   end
 
   def left(index)
-    2 * index + 1
+    (2 * index) + 1
   end
 
   def right(index)
-    2 * index + 2
+    (2 * index) + 2
   end
 
   def swap(i, j)
